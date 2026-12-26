@@ -27,8 +27,8 @@ documentation: https://github.com/get-sybers/proxmaxxing/blob/main/README.md
 homepage: https://github.com/get-sybers/proxmaxxing
 issues: https://github.com/get-sybers/proxmaxxing/issues
 dependencies:
-  "community.general": ">=10.0.0,<11.0.0"
-  "ansible.posix": ">=1.6.0,<2.0.0"
+  "community.general": ">=14.0.0,<15.0.0"
+  "ansible.posix": ">=2.2.0,<3.0.0"
   # The ghost9 token-mint play manages PVE users/tokens/pools/ACLs through this
   # collection's proxmox_user/proxmox_pool/proxmox_access_acl modules.
   "community.proxmox": ">=2.1.0,<3.0.0"

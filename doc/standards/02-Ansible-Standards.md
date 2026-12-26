@@ -583,8 +583,9 @@ reject bad input is checked before it lands.
   templates in `templates/` with a `.j2` suffix.
 - Template logic (`{% ... %}`, filters, `loop.index`) belongs in the template, never in the
   playbook. Open every generated config with a managed-file banner: `# {{ ansible_managed }}` plus a
-  "do not edit by hand" line, and set `ansible_managed` in `ansible.cfg` so the banner is
-  meaningful.
+  "do not edit by hand" line, and set the variable `ansible_managed` in
+  `playbooks/group_vars/all/ansible_managed.yml` so the banner is meaningful. The `ansible.cfg`
+  option of that name is deprecated, and ansible-core 2.23 no longer reads it.
 - For a config whose own tool can validate syntax, use the module's `validate:` option so a broken
   file is rejected before it replaces the live one: `visudo -cf %s` for sudoers, `sshd -t -f %s` for
   sshd_config, `nginx -t` style checks for nginx. `%s` is the temp file Ansible checks; the file
