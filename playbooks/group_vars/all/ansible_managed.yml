@@ -1,0 +1,5 @@
+---
+# The banner of every file the plays and roles render: {{ ansible_managed }} in their templates.
+# A variable, because ansible-core 2.23 no longer reads it from ansible.cfg. Beside the plays, because
+# the text is this collection's and no choice of a site.
+ansible_managed: Managed by Ansible (get_sybers.cluster) - do not edit by hand; changes will be overwritten.

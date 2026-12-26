@@ -13,10 +13,10 @@
 collections:
   - name: https://github.com/ansible-collections/community.general.git
     type: git
-    version: "10.3.0"
+    version: "14.1.0"
   - name: https://github.com/ansible-collections/ansible.posix.git
     type: git
-    version: "1.6.2"
+    version: "2.2.2"
   - name: https://github.com/ansible-collections/community.proxmox.git
     type: git
     version: "2.1.0"

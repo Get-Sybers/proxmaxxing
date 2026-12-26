@@ -1,0 +1,11 @@
+---
+changed:
+  - >-
+    The collection depends on ``community.general`` 14 (was 10) and ``ansible.posix`` 2.2 (was 1.6). The old
+    major versions import modules that ansible-core 2.24 removes, and the old bounds kept every collection
+    that is installed beside this one on them. The modules used here, ``zfs_facts``, ``modprobe`` and
+    ``sysctl``, do the same as before on Linux.
+  - >-
+    The banner of the rendered files is the variable ``ansible_managed`` in
+    ``playbooks/group_vars/all/ansible_managed.yml``, because ansible-core 2.23 no longer reads it from
+    ``ansible.cfg``. The text is the same, so no file on a node changes.
