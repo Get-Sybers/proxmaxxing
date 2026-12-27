@@ -13,24 +13,8 @@ Licence: `AGPL-3.0-only` (see [`LICENSE`](LICENSE), declared in
 
 ## Install
 
-Releases are published to Ansible Galaxy by the Release workflow
-([`.github/workflows/release.yml`](.github/workflows/release.yml)) when a GitHub
-release is published:
-
-```sh
-ansible-galaxy collection install get_sybers.cluster
-```
-
-The collection also installs straight from this repository, which carries the
-`galaxy.yml` manifest at its root — the form the Ludus node consumes
-(`ludus ansible collection add https://github.com/Get-Sybers/proxmaxxing.git --global --force`):
-
-```sh
-ansible-galaxy collection install git+https://github.com/Get-Sybers/proxmaxxing.git
-```
-
-Consumers pin an exact version in their own `requirements.yml`, as a Galaxy
-version or as a git source:
+Everything comes from GitHub, and nothing has to come from Ansible Galaxy. Name this collection in your own `requirements.yml`
+as a git source, beside the entries of this repository's [`requirements.yml`](requirements.yml):
 
 ```yaml
 ---
@@ -39,6 +23,15 @@ collections:
     type: git
     version: v0.1.0
 ```
+
+```sh
+ansible-galaxy collection install --offline -r requirements.yml
+```
+
+`--offline` asks no Galaxy server, and names a collection that is needed and not listed.
+
+The Ludus node takes the collection straight from this repository, which carries the `galaxy.yml` manifest at its root:
+`ludus ansible collection add https://github.com/Get-Sybers/proxmaxxing.git --global --force`.
 
 This collection's own runtime dependencies are pinned in
 [`requirements.yml`](requirements.yml); the `galaxy.yml` bounds are what

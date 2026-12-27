@@ -15,19 +15,29 @@ config: ## copy the configuration template into place (never overwrites)
 .PHONY: deps
 deps:
 	python3 -m pip install --quiet -r test-requirements.txt
-	ansible-galaxy collection install -r requirements.yml
+	ansible-galaxy collection install --offline -r requirements.yml
 .PHONY: lint
 lint:
 	prek run --all-files --show-diff-on-failure
 .PHONY: pins
 pins:
 	python3 scripts/check_pins.py --resolve-git
+# Both environments install this collection's dependencies for themselves. They would ask Galaxy for them although the
+# pinned ones are here, because tox-ansible points them away from those. Given the pinned ones first, they ask for nothing.
+define tox_env
+	test -d .ansible/collections/ansible_collections
+	tox --ansible -e $(1) --conf tox-ansible.ini --notest
+	for site in .tox/$(1)/lib/python3*/site-packages; do \
+	rm -rf "$$site/ansible_collections" && cp -r .ansible/collections/ansible_collections "$$site/"; \
+	done
+	tox --ansible -e $(1) --conf tox-ansible.ini
+endef
 .PHONY: sanity
 sanity:
-	tox --ansible -e $(SANITY_ENV) --conf tox-ansible.ini
+	$(call tox_env,$(SANITY_ENV))
 .PHONY: unit
 unit:
-	tox --ansible -e $(subst sanity,unit,$(SANITY_ENV)) --conf tox-ansible.ini
+	$(call tox_env,$(subst sanity,unit,$(SANITY_ENV)))
 .PHONY: molecule
 molecule:
 	molecule test --all
