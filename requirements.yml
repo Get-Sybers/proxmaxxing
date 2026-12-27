@@ -4,12 +4,10 @@
 # and nothing else in the tree carries a version literal. `scripts/upgrade_pins.py`
 # raises these to the highest tag still inside the galaxy.yml bound.
 #
-# Sourced from the collections' upstream GitHub repositories (git), NOT from
-# galaxy.ansible.com: the managed cloud/CI network reaches github.com but blocks
-# the Galaxy API, so a Galaxy source cannot be imported here. The git tags are the
-# same releases Galaxy serves — `ansible-galaxy collection install -r` clones each
-# at its tag (and reads the version from the cloned galaxy.yml). Verify every tag
-# with `scripts/check_pins.py --resolve-git` (`make pins`).
+# Every collection comes from its own GitHub repository, at the tag of a release,
+# and none from Ansible Galaxy. What a collection needs is listed as well: the
+# install runs with --offline, asks no Galaxy server, and names what is missing.
+# `scripts/check_pins.py --resolve-git` (`make pins`) asks each repository for its tag.
 collections:
   - name: https://github.com/ansible-collections/community.general.git
     type: git
@@ -27,10 +25,8 @@ collections:
   - name: https://github.com/ansible-collections/community.docker.git
     type: git
     version: "5.4.0"
-  # Transitive dependency of community.docker (its inventory plugins require it).
-  # Listed explicitly so the whole closure installs from git with --no-deps and
-  # the Galaxy API is never contacted. The repo is community.library_inventory_filtering;
-  # the collection it builds is community.library_inventory_filtering_v1.
+  # A dependency of community.docker and community.general. The collection's own name
+  # ends in `_v1`.
   - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
     type: git
     version: "1.1.5"

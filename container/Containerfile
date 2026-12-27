@@ -56,11 +56,11 @@ RUN pip install --upgrade pip \
 
 # Bake the dependency collections at the repo's pinned versions. requirements.yml
 # is the collection's single source of pinned versions (ansible-standards §13) and
-# installs them from their upstream GitHub repos at pinned tags (not the Galaxy
-# API), so the image and a `make deps` host install resolve identically even where
-# the Galaxy API is unreachable. Copied from the build context root (see run.sh).
+# names their GitHub repositories, so the image and a `make deps` host install
+# resolve identically and no Galaxy server is asked (--offline). Copied from the
+# build context root (see run.sh).
 COPY requirements.yml /tmp/requirements.yml
-RUN ansible-galaxy collection install -r /tmp/requirements.yml -p "$ANSIBLE_COLLECTIONS_PATH"
+RUN ansible-galaxy collection install --offline -r /tmp/requirements.yml -p "$ANSIBLE_COLLECTIONS_PATH"
 
 # The live checkout is bind-mounted here at run time (the collection root ->
 # /work/collection via run.sh), so nothing from the tree is COPYed in — edits

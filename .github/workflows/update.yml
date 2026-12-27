@@ -54,6 +54,6 @@ jobs:
             Automated weekly dependency bump:
 
             - `prek update` — pre-commit hook `rev:` pins in `.pre-commit-config.yaml`
-            - `scripts/upgrade_pins.py` — Galaxy/git collection pins in `requirements.yml`
+            - `scripts/upgrade_pins.py` — collection pins in `requirements.yml`
 
             Run `make conform` before merging.

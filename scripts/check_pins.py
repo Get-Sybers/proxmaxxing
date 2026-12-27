@@ -1,11 +1,11 @@
 """ansible-standards §2/§3/§13 pin check.
 Fails (exit 1) unless:
-- every galaxy.yml dependency has a requirements.yml entry pinned to one
-    exact X.Y.Z that lies inside the galaxy.yml bound (a git-sourced dependency
-    counts: its fqcn is read from the repo URL and its tag is the version);
-- every requirements.yml collection pin is exact (no ranges, '*', 'latest'),
-    and every git-sourced one points at a tag or full commit SHA, never a
-    branch; with --resolve-git the ref is checked with `git ls-remote`;
+- every requirements.yml collection comes from its GitHub repository (type:
+    git), never from Ansible Galaxy;
+- every one of them points at a release tag or a full commit SHA, never a
+    branch or a range; with --resolve-git the ref is checked with `git ls-remote`;
+- every galaxy.yml dependency has such an entry, and its tag lies inside the
+    galaxy.yml bound (the collection's name is read from the repository's);
 - meta/runtime.yml declares one requires_ansible floor, and every role's
     meta/main.yml min_ansible_version agrees with it;
 - no role meta/main.yml dependency carries its own version literal.
@@ -22,10 +22,16 @@ from pathlib import Path
 import yaml
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import InvalidVersion, Version
-EXACT = re.compile(r"^\d+\.\d+\.\d+$")
 TAG = re.compile(r"^v?\d+\.\d+\.\d+$")
-SHA = re.compile(r"^[0-9a-f]{40}$")
-GIT_URL = re.compile(r"^(git\+)?(https?://|git@|ssh://)")
+SHA = re.compile(r"^([0-9a-f]{40}|[0-9a-f]{64})$")
+GITHUB = re.compile(r"^(git\+)?https://github\.com/[\w.-]+/[\w.-]+\.git(#/[\w./-]*)?$")
+# The collections whose repository has another name.
+NAMED = {
+    "ansible-onepasswordconnect-collection": "onepassword.connect",
+    "community.library_inventory_filtering": "community.library_inventory_filtering_v1",
+    "lxc": "get_sybers.lxc",
+    "proxmaxxing": "get_sybers.cluster",
+}
 errors: list[str] = []
 
 
@@ -51,12 +57,8 @@ def floor_of(spec: SpecifierSet) -> Version | None:
 def check_requirements(root: Path, resolve_git: bool) -> tuple[dict[str, str], set[str]]:
     """Return ({fqcn: exact_version}, {fqcn pinned by commit SHA}).
 
-    Galaxy and git-tag entries contribute an exact version keyed by their fully
-    qualified collection name (a git entry's fqcn is read from the repo URL, e.g.
-    .../community.proxmox.git -> community.proxmox) so the galaxy.yml bound check
-    covers them identically however they are sourced. A git entry pinned to a
-    commit SHA has no derivable version, so it only records that the fqcn is
-    pinned.
+    A tag is the version that the galaxy.yml bound is held to. A commit SHA names
+    none, so it only records that the collection is pinned.
     """
     req = load(root / "requirements.yml")
     pins: dict[str, str] = {}
@@ -71,31 +73,25 @@ def check_requirements(root: Path, resolve_git: bool) -> tuple[dict[str, str], s
             continue
         name = str(entry.get("name", ""))
         version = entry.get("version")
-        kind = entry.get("type") or ("git" if GIT_URL.match(name) or name.endswith(".git") else "galaxy")
+        if entry.get("type") != "git" or not GITHUB.match(name):
+            err(f"requirements.yml: {name} does not come from GitHub; name its repository "
+                "(https://github.com/<owner>/<repository>.git) with type: git")
+            continue
         if version is None:
             err(f"requirements.yml: {name} has no 'version' (standards §2: exact pins only)")
             continue
         version = str(version)
-        if kind == "git":
-            fqcn = git_fqcn(name)
-            if SHA.match(version):
-                if resolve_git:
-                    check_git_sha(name, version)
-                sha_pinned.add(fqcn)
-            elif TAG.match(version):
-                if resolve_git:
-                    check_git_tag(name, version)
-                pins[fqcn] = version.lstrip("v")
-            else:
-                err(f"requirements.yml: {name} version '{version}' is a branch or range; pin a tag or commit SHA")
-            continue
-        if kind != "galaxy":
-            err(f"requirements.yml: {name} type '{kind}' is not sanctioned (galaxy or git only, §25)")
-            continue
-        if not EXACT.match(version):
-            err(f"requirements.yml: {name} version '{version}' is not an exact X.Y.Z")
-            continue
-        pins[name] = version
+        fqcn = git_fqcn(name)
+        if SHA.match(version):
+            if resolve_git:
+                check_git_sha(name, version)
+            sha_pinned.add(fqcn)
+        elif TAG.match(version):
+            if resolve_git:
+                check_git_tag(name, version)
+            pins[fqcn] = version.lstrip("v")
+        else:
+            err(f"requirements.yml: {name} version '{version}' is a branch or range; pin a tag or commit SHA")
     return pins, sha_pinned
 
 
@@ -105,10 +101,10 @@ def git_url(name: str) -> str:
 
 
 def git_fqcn(name: str) -> str:
-    """The fully qualified collection name a git source installs as, read from the
-    repo URL: .../ansible-collections/community.proxmox.git -> community.proxmox."""
-    seg = git_url(name).rstrip("/").rsplit("/", 1)[-1]
-    return seg[:-4] if seg.endswith(".git") else seg
+    """The name of the collection a repository holds, read from the repository's own:
+    .../ansible-collections/community.proxmox.git -> community.proxmox."""
+    repository = git_url(name).rstrip("/").rsplit("/", 1)[-1].removesuffix(".git").lower()
+    return NAMED.get(repository, repository)
 
 
 def check_git_tag(name: str, tag: str) -> None:

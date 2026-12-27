@@ -1,0 +1,12 @@
+---
+changed:
+  - >-
+    The installs run with ``--offline``, so no Ansible Galaxy server is asked, and a collection that is needed and not
+    listed in ``requirements.yml`` fails by its name.
+  - >-
+    ``make sanity`` and ``make unit`` give tox-ansible's environments the pinned collections. They were fetched from
+    Galaxy there, although ``requirements.yml`` names GitHub.
+  - >-
+    ``scripts/check_pins.py`` refuses a collection that does not come from GitHub, and ``scripts/upgrade_pins.py`` finds
+    the newest releases by the tags of the repositories.
+  - The Ansible standard names GitHub as the only source of collections and roles.

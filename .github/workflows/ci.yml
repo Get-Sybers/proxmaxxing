@@ -36,6 +36,10 @@ env:
   PREK_PIN: "0.5.5"
   # How many molecule lanes a change fans out over at most.
   MOLECULE_LANES: "4"
+  # ansible-core imports DSA from cryptography, which warns about it on every command,
+  # and no release leaves it out yet (ansible/ansible issue 88014, whose maintainers name
+  # this filter). It hides that one message and no other.
+  PYTHONWARNINGS: "ignore:DSA is deprecated:UserWarning"
 jobs:
   lint:
     runs-on: ubuntu-24.04
@@ -125,9 +129,11 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .ansible/collections
-          key: galaxy-${{ runner.os }}-${{ hashFiles('requirements.yml') }}
+          key: collections-${{ runner.os }}-${{ hashFiles('requirements.yml') }}
       - name: Install pinned collections (requirements.yml)
-        run: ansible-galaxy collection install -r requirements.yml
+        # --offline: they come from GitHub. No Galaxy server is asked, and one that is
+        # needed and not listed fails by its name.
+        run: ansible-galaxy collection install --offline -r requirements.yml
       - name: ansible-lint --profile production
         run: ansible-lint --profile production
       - name: Pin discipline (§2/§13)
@@ -149,7 +155,7 @@ jobs:
             .tox
           key: sanity-${{ runner.os }}-py${{ env.PYTHON_VERSION }}-${{ env.ANSIBLE_CORE_PIN }}-${{ hashFiles('test-requirements.txt', 'tox-ansible.ini') }}
       - name: Sanity (ansible-test via tox-ansible)
-        run: tox --ansible -e sanity-py3.13-2.21 --conf tox-ansible.ini
+        run: make sanity
       - name: Changelog lint
         run: antsibull-changelog lint
       - name: Build artifact
@@ -184,9 +190,11 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .ansible/collections
-          key: galaxy-${{ runner.os }}-${{ hashFiles('requirements.yml') }}
+          key: collections-${{ runner.os }}-${{ hashFiles('requirements.yml') }}
       - name: Install pinned collections (requirements.yml)
-        run: ansible-galaxy collection install -r requirements.yml
+        # --offline: they come from GitHub. No Galaxy server is asked, and one that is
+        # needed and not listed fails by its name.
+        run: ansible-galaxy collection install --offline -r requirements.yml
       - name: Molecule (converge, idempotence, verify, negative)
         env:
           LANE: ${{ join(matrix.lane, ' ') }}
