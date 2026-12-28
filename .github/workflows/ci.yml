@@ -29,11 +29,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 env:
-  # The toolchain pins the collection gate and every molecule lane share
-  # (docs/04 §9); the hook versions live in .pre-commit-config.yaml.
-  ANSIBLE_CORE_PIN: "2.21.5"
-  ANSIBLE_LINT_PIN: "26.9.0"
-  PREK_PIN: "0.5.5"
   # How many molecule lanes a change fans out over at most.
   MOLECULE_LANES: "4"
   # ansible-core imports DSA from cryptography, which warns about it on every command,
@@ -71,7 +66,7 @@ jobs:
             prek-${{ runner.os }}-
       - name: Install prek
         run: |
-          python3 -m pip install --user "prek==$PREK_PIN"
+          python3 -m pip install --user --require-hashes -r scripts/requirements.txt
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: prek (all hooks, all files)
         # no-commit-to-branch guards developers against committing to main locally;
@@ -123,7 +118,7 @@ jobs:
           cache-dependency-path: test-requirements.txt
       - name: Install toolchain
         run: |
-          python3 -m pip install --user -r test-requirements.txt "ansible-core==$ANSIBLE_CORE_PIN" "ansible-lint==$ANSIBLE_LINT_PIN"
+          python3 -m pip install --user --require-hashes -r test-requirements.txt
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Cache the pinned collections
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -153,7 +148,7 @@ jobs:
           path: |
             ~/.ansible/test
             .tox
-          key: sanity-${{ runner.os }}-py${{ env.PYTHON_VERSION }}-${{ env.ANSIBLE_CORE_PIN }}-${{ hashFiles('test-requirements.txt', 'tox-ansible.ini') }}
+          key: sanity-${{ runner.os }}-py${{ env.PYTHON_VERSION }}-${{ hashFiles('test-requirements.txt', 'tox-ansible.ini') }}
       - name: Sanity (ansible-test via tox-ansible)
         run: make sanity
       - name: Changelog lint
@@ -184,7 +179,7 @@ jobs:
           cache-dependency-path: test-requirements.txt
       - name: Install toolchain
         run: |
-          python3 -m pip install --user -r test-requirements.txt "ansible-core==$ANSIBLE_CORE_PIN"
+          python3 -m pip install --user --require-hashes -r test-requirements.txt
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Cache the pinned collections
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

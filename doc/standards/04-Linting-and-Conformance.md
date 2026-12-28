@@ -117,7 +117,7 @@ platform is a reviewed diff in the repository, not an edit to CI.
 | File | Read by | Drives |
 | --- | --- | --- |
 | `galaxy.yml` | ansible-galaxy, galaxy-importer, `check_pins.py` | identity, `dependencies` bounded `>=x.y.z,<next-major` (§2), `build_ignore` so CI scaffolding never ships |
-| `requirements.yml` | ansible-lint action (`requirements_file`), molecule `dependency`, `check_pins.py`, `upgrade_pins.py` | **the pin file**: exact `X.Y.Z` per collection; git sources at a tag or commit |
+| `requirements.yml` | ansible-lint action (`requirements_file`), molecule `dependency`, `check_pins.py`, `upgrade_pins.py` | **the pin file**: the full commit of a release per collection, with the release as a comment |
 | `meta/runtime.yml` | ansible-core, `check_pins.py` | `requires_ansible` floor; every role's `min_ansible_version` must equal it |
 | `.ansible-lint` | ansible-lint (hook, action, `make lint`) | `profile: production`, `strict: true`, var-naming pattern (§18/§28), `name[prefix]` enabled, no skip list |
 | `tox.ini` | `tox -e lint` (standard 02) | lint env = `prek run --all-files` |

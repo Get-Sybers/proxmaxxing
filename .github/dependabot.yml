@@ -16,8 +16,12 @@ updates:
     labels: [dependencies, ci]
     commit-message:
       prefix: "chore(ci)"
-  - package-ecosystem: pip
-    directory: /
+  # uv, because each list is compiled from the .in beside it.
+  - package-ecosystem: uv
+    directories:
+      - /
+      - /scripts
+      - /container
     schedule:
       interval: weekly
       day: monday

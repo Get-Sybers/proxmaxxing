@@ -8,9 +8,6 @@ on:
   release:
     types: [published]
 permissions: {}
-env:
-  # The same ansible-core line the CI workflow pins.
-  ANSIBLE_CORE_PIN: "2.21.5"
 jobs:
   galaxy:
     runs-on: ubuntu-24.04
@@ -24,7 +21,7 @@ jobs:
           persist-credentials: false
       - name: Install ansible-core
         run: |
-          python3 -m pip install --user "ansible-core==$ANSIBLE_CORE_PIN"
+          python3 -m pip install --user --require-hashes -r test-requirements.txt
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Build the collection artifact
         run: ansible-galaxy collection build --force --output-path dist/
