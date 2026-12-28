@@ -11,12 +11,11 @@ Podman unchanged.
 | Layer | Pinned by |
 | --- | --- |
 | Debian trixie base (same digest as the molecule substrate) | `Containerfile` `DEBIAN_BASE` arg |
-| `ansible-core` (2.21 by default) | `Containerfile` `ANSIBLE_CORE` arg |
 | `community.general`, `ansible.posix`, `community.proxmox` | [`../requirements.yml`](../requirements.yml) |
-| `proxmoxer`, `requests`, `ansible-lint`, `yamllint` | [`requirements-runtime.txt`](requirements-runtime.txt) |
+| `ansible-core`, `proxmoxer`, `requests`, `ansible-lint`, `yamllint` | [`requirements-runtime.txt`](requirements-runtime.txt), with checksums, compiled from [`requirements-runtime.in`](requirements-runtime.in) |
 
 The collections are baked from `requirements.yml` — the repo's single source of
-pinned versions, installed from their upstream GitHub repos at pinned tags (not
+pinned versions, installed from their upstream GitHub repos at pinned commits (not
 the Galaxy API) — so the image resolves identically to a `make deps` host setup,
 even on a network that cannot reach `galaxy.ansible.com`.
 

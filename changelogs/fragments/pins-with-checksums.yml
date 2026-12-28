@@ -1,0 +1,8 @@
+---
+security:
+  - requirements.yml - every collection is pinned to the full commit of a release, which stands behind it as a comment, and no
+    longer to a tag. ``scripts/check_pins.py`` refuses a tag, and ``scripts/upgrade_pins.py`` raises the commit.
+  - CI and ``make deps`` install Python packages with their checksums, those that come along included.
+changed:
+  - container - the controller image installs one exact, checked set of Python packages. The build argument ``ANSIBLE_CORE`` is
+    gone; the version stands in ``container/requirements-runtime.in``.

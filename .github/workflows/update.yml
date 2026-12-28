@@ -34,7 +34,7 @@ jobs:
           python-version: "3.13"
       - name: Install tooling
         run: |
-          python3 -m pip install --user prek==0.5.5 pyyaml==6.0.3 packaging==26.3
+          python3 -m pip install --user --require-hashes -r scripts/requirements.txt
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Update pre-commit hook revisions
         run: prek update
