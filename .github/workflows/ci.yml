@@ -31,10 +31,6 @@ concurrency:
 env:
   # How many molecule lanes a change fans out over at most.
   MOLECULE_LANES: "4"
-  # ansible-core imports DSA from cryptography, which warns about it on every command,
-  # and no release leaves it out yet (ansible/ansible issue 88014, whose maintainers name
-  # this filter). It hides that one message and no other.
-  PYTHONWARNINGS: "ignore:DSA is deprecated:UserWarning"
 jobs:
   lint:
     runs-on: ubuntu-24.04
